@@ -13,6 +13,10 @@ function LoginForm() {
     params.get("error") === "forbidden" ? "هذا الحساب غير مصرّح له بإدارة المتجر." : null
   );
   const [loading, setLoading] = useState(false);
+  // بعد نجاح الدخول، الانتقال لـ /admin نفسه ممكن ياخد وقت (فحص الجلسة
+  // على السيرفر + تحميل الإحصائيات من Supabase) — فبنعرض حالة مختلفة
+  // بدل ما الزر يفضل معلّق على «جاري تسجيل الدخول…» بلا أي توضيح.
+  const [redirecting, setRedirecting] = useState(false);
   const configured = isSupabaseConfigured();
 
   async function submit(e: React.FormEvent) {
@@ -53,6 +57,8 @@ function LoginForm() {
       setLoading(false);
       return;
     }
+    setRedirecting(true);
+    setLoading(false);
     router.push("/admin");
     router.refresh();
   }
@@ -107,8 +113,8 @@ function LoginForm() {
               {error}
             </p>
           )}
-          <button type="submit" disabled={loading || !configured} className="admin-btn-gold w-full">
-            {loading ? "جاري تسجيل الدخول…" : "تسجيل الدخول"}
+          <button type="submit" disabled={loading || redirecting || !configured} className="admin-btn-gold w-full">
+            {redirecting ? "تم الدخول ✓ — جاري فتح لوحة التحكم…" : loading ? "جاري تسجيل الدخول…" : "تسجيل الدخول"}
           </button>
         </form>
         <p className="mt-5 text-center text-xs leading-relaxed text-neutral-400">

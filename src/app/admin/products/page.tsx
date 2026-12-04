@@ -139,15 +139,33 @@ export default function AdminProductsPage() {
     load();
   }
 
+  // تأكيد الحذف داخل الصفحة (زرّين) بدل window.confirm — نوافذ التأكيد
+  // الأصلية لا تظهر في بعض المتصفحات فيُرفض الحذف بصمت بلا أي رد فعل.
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   async function remove(p: Product) {
-    if (!window.confirm(`متأكد تحذف «${p.name}»؟ الحذف نهائي.`)) return;
-    const res = await fetch(`/api/admin/products/${p.id}`, { method: "DELETE" });
-    const data = await res.json();
-    if (!data.ok) {
-      alert(`تعذّر الحذف: ${data.error ?? ""}`);
+    if (confirmDeleteId !== p.id) {
+      setConfirmDeleteId(p.id);
       return;
     }
-    load();
+    setDeleting(true);
+    setMsg(null);
+    try {
+      const res = await fetch(`/api/admin/products/${p.id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!data.ok) {
+        setMsg(`خطأ: تعذّر الحذف: ${data.error ?? ""}`);
+        return;
+      }
+      setMsg("تم حذف المنتج ✓");
+      load();
+    } catch {
+      setMsg("خطأ: تعذّر الحذف — مشكلة في الاتصال، حاول تاني.");
+    } finally {
+      setConfirmDeleteId(null);
+      setDeleting(false);
+    }
   }
 
   async function uploadImage(file: File) {
@@ -303,7 +321,16 @@ export default function AdminProductsPage() {
               </div>
               <div className="flex shrink-0 gap-2">
                 <button onClick={() => startEdit(p)} className="admin-btn-ghost">تعديل</button>
-                <button onClick={() => remove(p)} className="rounded-full border border-red-300 bg-white px-4 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50">حذف</button>
+                {confirmDeleteId === p.id ? (
+                  <>
+                    <button onClick={() => remove(p)} disabled={deleting} className="rounded-full bg-red-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-700 disabled:opacity-50">
+                      {deleting ? "جاري الحذف…" : "احذف نهائياً"}
+                    </button>
+                    <button onClick={() => setConfirmDeleteId(null)} className="admin-btn-ghost">إلغاء</button>
+                  </>
+                ) : (
+                  <button onClick={() => remove(p)} className="rounded-full border border-red-300 bg-white px-4 py-2.5 text-xs font-bold text-red-600 hover:bg-red-50">حذف</button>
+                )}
               </div>
             </div>
           </div>

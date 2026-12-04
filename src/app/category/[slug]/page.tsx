@@ -55,11 +55,9 @@ export default async function CategoryPage({ params }: { params: { slug: string 
           </h1>
           <p className="mt-3 max-w-2xl leading-relaxed text-ink/70">{cat.line}</p>
         </div>
-        {products.length > 0 && (
-          <span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-burgundy shadow-sm ring-1 ring-burgundy/10">
-            {countLabel(products.length)}
-          </span>
-        )}
+        <span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-burgundy shadow-sm ring-1 ring-burgundy/10">
+          {countLabel(products.length)}
+        </span>
       </div>
 
       {products.length === 0 ? (

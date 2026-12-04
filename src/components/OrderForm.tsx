@@ -15,6 +15,7 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0].name);
+  const [product, setProduct] = useState("");
   const [payment, setPayment] = useState<"" | "instapay" | "vodafone">("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -49,6 +50,7 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
       name: name.trim(),
       phone: phone.trim(),
       category,
+      product,
       message,
       payment: paymentLabel(payment),
     });
@@ -90,6 +92,19 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
               className={`${inputCls} text-left`}
             />
           </div>
+        </div>
+        <div className="mt-4">
+          <label htmlFor="order-product" className="mb-1.5 block text-sm font-bold text-ink">
+            اسم المنتج (اختياري)
+          </label>
+          <input
+            id="order-product"
+            type="text"
+            value={product}
+            onChange={(e) => setProduct(e.target.value)}
+            placeholder="مثال: بطانية قطيفة مجوز"
+            className={inputCls}
+          />
         </div>
         <div className="mt-4">
           <label htmlFor="order-category" className="mb-1.5 block text-sm font-bold text-ink">

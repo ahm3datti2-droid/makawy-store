@@ -14,7 +14,6 @@ export const FACEBOOK_URL = "https://www.facebook.com/100070195543577";
 export const FACEBOOK_PAGE_ID = "100070195543577";
 export const INSTAGRAM_URL = "https://www.instagram.com/Mekawy.ismailia";
 export const INSTAGRAM_HANDLE = "@Mekawy.ismailia";
-export const LINKTREE_URL = "https://linktr.ee/mekawy.ismailia";
 export const MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=" +
   encodeURIComponent("شارع حسين حجازي الإسماعيلية");
@@ -81,6 +80,7 @@ export function whatsappOrderUrl(opts: {
   name: string;
   phone: string;
   category: string;
+  product?: string;
   message: string;
   payment?: string;
 }): string {
@@ -90,6 +90,7 @@ export function whatsappOrderUrl(opts: {
     `رقم الموبايل: ${opts.phone}`,
     `القسم: ${opts.category}`,
   ];
+  if (opts.product?.trim()) lines.push(`المنتج: ${opts.product.trim()}`);
   if (opts.payment) lines.push(`طريقة الدفع: ${opts.payment}`);
   if (opts.message.trim()) lines.push(`رسالتي: ${opts.message.trim()}`);
   lines.push("ممكن السعر وتأكيد التوفر؟");

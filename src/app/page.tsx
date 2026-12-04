@@ -11,7 +11,6 @@ import {
   HOURS,
   INSTAGRAM_URL,
   INSTAGRAM_HANDLE,
-  LINKTREE_URL,
   MAPS_URL,
   PHONE_DISPLAY,
   SERVICE_AREA,
@@ -326,17 +325,6 @@ export default async function Home() {
                 <span className="font-extrabold text-burgundy">إنستجرام</span>
                 <span className="text-sm font-bold text-ink/60">
                   {INSTAGRAM_HANDLE} ←
-                </span>
-              </a>
-              <a
-                href={LINKTREE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-burgundy/10 transition hover:shadow-md"
-              >
-                <span className="font-extrabold text-burgundy">كل اللينكات</span>
-                <span className="text-sm font-bold text-ink/60">
-                  linktr.ee/mekawy.ismailia ←
                 </span>
               </a>
             </div>

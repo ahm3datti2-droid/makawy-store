@@ -5,7 +5,6 @@ import {
   FACEBOOK_URL,
   HOURS,
   INSTAGRAM_URL,
-  LINKTREE_URL,
   PHONE_DISPLAY,
   STORE_NAME,
 } from "@/lib/site";
@@ -103,16 +102,7 @@ export default function Footer() {
               <Icon name="instagram" className="h-5 w-5" />
             </a>
           </div>
-          <a
-            href={LINKTREE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-block text-sm font-bold text-white/80 transition hover:text-white"
-            dir="ltr"
-          >
-            linktr.ee/mekawy.ismailia
-          </a>
-          <p className="mt-2 text-xs text-white/60">فيسبوك — 190 ألف متابع</p>
+          <p className="mt-4 text-xs text-white/60">فيسبوك — 190 ألف متابع</p>
         </div>
       </div>
 
