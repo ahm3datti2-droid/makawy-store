@@ -42,35 +42,58 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
   const [receiptPreview, setReceiptPreview] = useState("");
   const [receiptStatus, setReceiptStatus] = useState<"idle" | "uploading" | "done" | "error">("idle");
   const [receiptError, setReceiptError] = useState("");
+  const [productPhotoUrl, setProductPhotoUrl] = useState("");
+  const [productPhotoName, setProductPhotoName] = useState("");
+  const [productPhotoPreview, setProductPhotoPreview] = useState("");
+  const [productPhotoStatus, setProductPhotoStatus] = useState<"idle" | "uploading" | "done" | "error">("idle");
+  const [productPhotoError, setProductPhotoError] = useState("");
 
-  /** رفع صورة الإيصال — بترجع رابط عام بيتبعت مع رسالة واتساب */
-  async function handleReceiptChange(file: File | undefined) {
-    if (!file) return;
+  /** رفع صورة (إيصال أو صورة منتج) — بيرجع رابط عام بيتبعت مع رسالة واتساب */
+  async function uploadImage(file: File, kind: "receipt" | "product"): Promise<string> {
     if (!file.type.startsWith("image/")) {
-      setReceiptError("اختار صورة من موبايلك (JPG أو PNG).");
-      setReceiptStatus("error");
-      return;
+      throw new Error("اختار صورة من موبايلك (JPG أو PNG).");
     }
     if (file.size > 5 * 1024 * 1024) {
-      setReceiptError("حجم الصورة لازم يكون أقل من 5 ميجا.");
-      setReceiptStatus("error");
-      return;
+      throw new Error("حجم الصورة لازم يكون أقل من 5 ميجا.");
     }
+    const form = new FormData();
+    form.append("file", file);
+    form.append("kind", kind);
+    const res = await fetch("/api/receipt/upload", { method: "POST", body: form });
+    const data = (await res.json()) as { ok: boolean; url?: string; error?: string };
+    if (!data.ok || !data.url) throw new Error(data.error || "رفع الصورة فشل");
+    return data.url;
+  }
+
+  async function handleReceiptChange(file: File | undefined) {
+    if (!file) return;
     setReceiptError("");
     setReceiptStatus("uploading");
     setReceiptName(file.name);
     setReceiptPreview(URL.createObjectURL(file));
     try {
-      const form = new FormData();
-      form.append("file", file);
-      const res = await fetch("/api/receipt/upload", { method: "POST", body: form });
-      const data = (await res.json()) as { ok: boolean; url?: string; error?: string };
-      if (!data.ok || !data.url) throw new Error(data.error || "رفع الإيصال فشل");
-      setReceiptUrl(data.url);
+      const url = await uploadImage(file, "receipt");
+      setReceiptUrl(url);
       setReceiptStatus("done");
     } catch (e) {
       setReceiptStatus("error");
       setReceiptError(e instanceof Error ? e.message : "رفع الإيصال فشل — جرّبي تاني");
+    }
+  }
+
+  async function handleProductPhotoChange(file: File | undefined) {
+    if (!file) return;
+    setProductPhotoError("");
+    setProductPhotoStatus("uploading");
+    setProductPhotoName(file.name);
+    setProductPhotoPreview(URL.createObjectURL(file));
+    try {
+      const url = await uploadImage(file, "product");
+      setProductPhotoUrl(url);
+      setProductPhotoStatus("done");
+    } catch (e) {
+      setProductPhotoStatus("error");
+      setProductPhotoError(e instanceof Error ? e.message : "رفع الصورة فشل — جرّبي تاني");
     }
   }
 
@@ -112,6 +135,7 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
       message,
       payment: paymentLabel(payment),
       receipt: receiptUrl || undefined,
+      productPhoto: productPhotoUrl || undefined,
     });
     window.open(url, "_blank", "noopener,noreferrer");
     setSubmitted(payment);
@@ -177,6 +201,55 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
             placeholder="مثال: بطانية قطيفة مجوز"
             className={inputCls}
           />
+          {/* ===== إرسال صورة المنتج — تحت اسم المنتج ===== */}
+          <div className="mt-2">
+            {productPhotoStatus === "done" && productPhotoPreview ? (
+              <div className="flex items-center gap-3 rounded-2xl bg-cream px-3 py-2 ring-1 ring-burgundy/10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={productPhotoPreview}
+                  alt="صورة المنتج"
+                  className="h-12 w-12 rounded-xl object-cover ring-1 ring-burgundy/20"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-extrabold text-green-700">تم رفع صورة المنتج ✓</p>
+                  <p className="mt-0.5 truncate text-xs text-ink/60">{productPhotoName}</p>
+                </div>
+                <label
+                  htmlFor="product-photo-file"
+                  className="shrink-0 cursor-pointer rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-burgundy ring-1 ring-burgundy/20 transition hover:bg-burgundy/5"
+                >
+                  غيّر الصورة
+                </label>
+              </div>
+            ) : (
+              <label
+                htmlFor="product-photo-file"
+                className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-burgundy/30 bg-cream px-4 py-2.5 text-sm font-extrabold text-burgundy transition hover:border-burgundy hover:bg-burgundy/5"
+              >
+                {productPhotoStatus === "uploading" ? "جاري رفع الصورة" : "📷 ابعت صورة المنتج"}
+              </label>
+            )}
+            <input
+              id="product-photo-file"
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                void handleProductPhotoChange(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            {productPhotoStatus === "error" && productPhotoError && (
+              <p className="mt-2 text-xs font-bold text-red-700">{productPhotoError}</p>
+            )}
+            {productPhotoStatus !== "done" && (
+              <p className="mt-1.5 text-xs leading-relaxed text-ink/50">
+                لو عندك صورة المنتج اللي عايزاه (من إنستجرام أو من موبايلك) ارفقيها
+                هنا — هيتبعت لينكها مع طلبك.
+              </p>
+            )}
+          </div>
         </div>
         <div className="mt-4">
           <label htmlFor="order-category" className="mb-1.5 block text-sm font-bold text-ink">

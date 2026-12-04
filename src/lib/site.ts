@@ -85,6 +85,7 @@ export function whatsappOrderUrl(opts: {
   message: string;
   payment?: string;
   receipt?: string;
+  productPhoto?: string;
 }): string {
   const lines = [
     "أهلاً مكاوي للمفروشات، عايزة أطلب:",
@@ -94,6 +95,7 @@ export function whatsappOrderUrl(opts: {
     `القسم: ${opts.category}`,
   ];
   if (opts.product?.trim()) lines.push(`المنتج: ${opts.product.trim()}`);
+  if (opts.productPhoto) lines.push(`صورة المنتج: ${opts.productPhoto}`);
   if (opts.payment) lines.push(`طريقة الدفع: ${opts.payment}`);
   if (opts.receipt) lines.push(`إيصال التحويل: ${opts.receipt}`);
   if (opts.message.trim()) lines.push(`رسالتي: ${opts.message.trim()}`);

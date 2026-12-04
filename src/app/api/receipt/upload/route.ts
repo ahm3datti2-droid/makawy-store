@@ -7,9 +7,9 @@ const MAX_BYTES = 5 * 1024 * 1024; // 5MB
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 /**
- * رفع صورة إيصال تحويل من عميل (عام، بلا تسجيل دخول).
- * بيرفع في bucket product-images تحت مجلد receipts/ باسم عشوائي
- * وبيرجع الرابط العام — العميل بيبعته للمحل في رسالة واتساب.
+ * رفع صورة من عميل (عام، بلا تسجيل دخول): إيصال تحويل أو صورة منتج.
+ * بيرفع في bucket product-images تحت مجلد receipts/ أو product-photos/
+ * باسم عشوائي وبيرجع الرابط العام — العميل بيبعته للمحل في رسالة واتساب.
  * حماية: صور بس، أقل من 5 ميجا، اسم ملف عشوائي.
  */
 export async function POST(req: NextRequest) {
@@ -27,14 +27,15 @@ export async function POST(req: NextRequest) {
     return Response.json({ ok: false, error: "اختار صورة أولاً" }, { status: 400 });
   }
   if (!ALLOWED_TYPES.includes(file.type)) {
-    return Response.json({ ok: false, error: "الإيصال لازم يكون صورة JPG أو PNG أو WebP" }, { status: 400 });
+    return Response.json({ ok: false, error: "الصورة لازم تكون JPG أو PNG أو WebP" }, { status: 400 });
   }
   if (file.size > MAX_BYTES) {
     return Response.json({ ok: false, error: "حجم الصورة لازم يكون أقل من 5 ميجا" }, { status: 400 });
   }
 
+  const folder = form.get("kind") === "product" ? "product-photos" : "receipts";
   const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-  const path = `receipts/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
   const { error } = await db.storage
     .from("product-images")
     .upload(path, file, { contentType: file.type, upsert: false });
