@@ -20,6 +20,42 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState<"" | "instapay" | "vodafone">("");
+  const [receiptUrl, setReceiptUrl] = useState("");
+  const [receiptName, setReceiptName] = useState("");
+  const [receiptPreview, setReceiptPreview] = useState("");
+  const [receiptStatus, setReceiptStatus] = useState<"idle" | "uploading" | "done" | "error">("idle");
+  const [receiptError, setReceiptError] = useState("");
+
+  /** رفع صورة الإيصال — بترجع رابط عام بيتبعت مع رسالة واتساب */
+  async function handleReceiptChange(file: File | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setReceiptError("اختار صورة من موبايلك (JPG أو PNG).");
+      setReceiptStatus("error");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setReceiptError("حجم الصورة لازم يكون أقل من 5 ميجا.");
+      setReceiptStatus("error");
+      return;
+    }
+    setReceiptError("");
+    setReceiptStatus("uploading");
+    setReceiptName(file.name);
+    setReceiptPreview(URL.createObjectURL(file));
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/receipt/upload", { method: "POST", body: form });
+      const data = (await res.json()) as { ok: boolean; url?: string; error?: string };
+      if (!data.ok || !data.url) throw new Error(data.error || "رفع الإيصال فشل");
+      setReceiptUrl(data.url);
+      setReceiptStatus("done");
+    } catch (e) {
+      setReceiptStatus("error");
+      setReceiptError(e instanceof Error ? e.message : "رفع الإيصال فشل — جرّبي تاني");
+    }
+  }
 
   const inputCls =
     "w-full rounded-2xl border border-burgundy/15 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy/20";
@@ -142,8 +178,11 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
                 />
                 <span className="text-sm font-extrabold text-burgundy">إنستا باي</span>
               </span>
-              <span className="mt-1 block pr-6 text-xs font-bold text-ink/60" dir="ltr">
-                {paymentMethods.instapay}
+              <span className="mt-1 flex items-center justify-between gap-2 pr-6">
+                <span className="text-xs font-bold text-ink/60" dir="ltr">
+                  {paymentMethods.instapay}
+                </span>
+                <CopyButton text={paymentMethods.instapay} className="shrink-0 px-2.5 py-1" />
               </span>
             </label>
             <label
@@ -162,8 +201,11 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
                 />
                 <span className="text-sm font-extrabold text-burgundy">فودافون كاش</span>
               </span>
-              <span className="mt-1 block pr-6 text-xs font-bold text-ink/60" dir="ltr">
-                {paymentMethods.vodafoneCash}
+              <span className="mt-1 flex items-center justify-between gap-2 pr-6">
+                <span className="text-xs font-bold text-ink/60" dir="ltr">
+                  {paymentMethods.vodafoneCash}
+                </span>
+                <CopyButton text={paymentMethods.vodafoneCash} className="shrink-0 px-2.5 py-1" />
               </span>
             </label>
           </div>
@@ -219,13 +261,65 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
               text={submitted === "instapay" ? paymentMethods.instapay : paymentMethods.vodafoneCash}
             />
           </div>
+          {/* ===== إرفاق إثبات الإيصال ===== */}
+          <div className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-burgundy/10">
+            <p className="text-sm font-extrabold text-burgundy">ارفق إثبات الإيصال</p>
+            <p className="mt-1 text-xs leading-relaxed text-ink/60">
+              صوّر سكرين شوت التحويل وارفقه هنا — هيتبعت لينكه مع رسالتك على
+              واتساب والمحل يشوفه على طول.
+            </p>
+            {receiptStatus === "done" && receiptPreview ? (
+              <div className="mt-3 flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={receiptPreview}
+                  alt="إثبات الإيصال"
+                  className="h-16 w-16 rounded-xl object-cover ring-1 ring-burgundy/20"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-extrabold text-green-700">تم رفع الإيصال ✓</p>
+                  <p className="mt-0.5 truncate text-xs text-ink/60">{receiptName}</p>
+                </div>
+                <label
+                  htmlFor="receipt-file"
+                  className="shrink-0 cursor-pointer rounded-full bg-cream px-3 py-1.5 text-xs font-extrabold text-burgundy ring-1 ring-burgundy/20 transition hover:bg-burgundy/5"
+                >
+                  غيّر الصورة
+                </label>
+              </div>
+            ) : (
+              <label
+                htmlFor="receipt-file"
+                className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-burgundy/30 bg-cream px-4 py-3 text-sm font-extrabold text-burgundy transition hover:border-burgundy hover:bg-burgundy/5"
+              >
+                {receiptStatus === "uploading" ? "جاري رفع الإيصال…" : "📎 ارفق صورة الإيصال"}
+              </label>
+            )}
+            <input
+              id="receipt-file"
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                void handleReceiptChange(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            {receiptStatus === "error" && receiptError && (
+              <p className="mt-2 text-xs font-bold text-red-700">{receiptError}</p>
+            )}
+          </div>
           <a
-            href={whatsappGeneralUrl("أهلاً مكاوي، دي صورة التحويل لتأكيد طلبي.")}
+            href={whatsappGeneralUrl(
+              receiptUrl
+                ? `أهلاً مكاوي، دي صورة إيصال التحويل لتأكيد طلبي: ${receiptUrl}`
+                : "أهلاً مكاوي، دي صورة التحويل لتأكيد طلبي."
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-whatsapp mt-4 w-full text-sm"
           >
-            ابعت صورة التحويل على واتساب
+            {receiptUrl ? "ابعت الإيصال على واتساب" : "ابعت صورة التحويل على واتساب"}
           </a>
         </div>
       )}

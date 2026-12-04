@@ -230,7 +230,7 @@ export default async function Home() {
       <section id="order" className="mx-auto max-w-7xl scroll-mt-28 px-4 pb-10 pt-2 md:px-8 md:pb-12">
         <SectionHead
           eyebrow="اطلبي دلوقتي"
-          title="اطلبي في دقيقة… على واتساب"
+          title="اطلبي في دقيقة على واتساب"
           subtitle="املي البيانات وهنحوّلك لواتساب المحل برسالة جاهزة — من غير تسجيل ومن غير دفع أونلاين."
         />
         <div className="mx-auto mt-8 max-w-2xl">
