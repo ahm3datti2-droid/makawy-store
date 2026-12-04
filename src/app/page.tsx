@@ -79,7 +79,7 @@ export default async function Home() {
                 {SLOGAN}
               </span>
               <h1 className="mt-5 text-4xl font-black leading-[1.3] text-burgundy md:text-[3.25rem] md:leading-[1.25]">
-                مفروشات تليق ببيتك…
+                مفروشات تليق ببيتك
                 <br />
                 <span className="text-gradient-gold">ومدلّعة كل البنات</span>
               </h1>
