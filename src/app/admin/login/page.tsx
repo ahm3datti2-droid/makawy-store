@@ -1,11 +1,10 @@
 "use client";
 
 import { useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { getBrowserSupabase, isSupabaseConfigured, ADMIN_EMAIL } from "@/lib/supabase";
 
 function LoginForm() {
-  const router = useRouter();
   const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -59,8 +58,9 @@ function LoginForm() {
     }
     setRedirecting(true);
     setLoading(false);
-    router.push("/admin");
-    router.refresh();
+    // تنقّل كامل للصفحة بدل router.push + refresh — التنقّل الداخلي
+    // كان يعلّق أحياناً بعد الدخول فتبقى اللوحة مغلقة رغم نجاحه.
+    window.location.assign("/admin");
   }
 
   return (

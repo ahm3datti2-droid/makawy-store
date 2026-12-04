@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getStoreCategory, getStoreProductsInCategory } from "@/lib/store";
@@ -47,18 +48,46 @@ export default async function CategoryPage({ params }: { params: { slug: string 
         <span className="text-burgundy">{cat.name}</span>
       </nav>
 
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className="eyebrow text-brand-orange">تشكيلاتنا</span>
-          <h1 className="mt-4 text-4xl font-black text-burgundy md:text-5xl">
-            {cat.name}
-          </h1>
-          <p className="mt-3 max-w-2xl leading-relaxed text-ink/70">{cat.line}</p>
+      {cat.imageUrl ? (
+        <>
+          <div className="relative mt-8 h-44 overflow-hidden rounded-3xl md:h-60">
+            <Image
+              src={cat.imageUrl}
+              alt={cat.name}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 1280px"
+              priority
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-5 md:p-6">
+              <span className="eyebrow text-brand-gold">تشكيلاتنا</span>
+              <h1 className="mt-2 text-3xl font-black text-white md:text-4xl">
+                {cat.name}
+              </h1>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+            <p className="max-w-2xl leading-relaxed text-ink/70">{cat.line}</p>
+            <span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-burgundy shadow-sm ring-1 ring-burgundy/10">
+              {countLabel(products.length)}
+            </span>
+          </div>
+        </>
+      ) : (
+        <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="eyebrow text-brand-orange">تشكيلاتنا</span>
+            <h1 className="mt-4 text-4xl font-black text-burgundy md:text-5xl">
+              {cat.name}
+            </h1>
+            <p className="mt-3 max-w-2xl leading-relaxed text-ink/70">{cat.line}</p>
+          </div>
+          <span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-burgundy shadow-sm ring-1 ring-burgundy/10">
+            {countLabel(products.length)}
+          </span>
         </div>
-        <span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-burgundy shadow-sm ring-1 ring-burgundy/10">
-          {countLabel(products.length)}
-        </span>
-      </div>
+      )}
 
       {products.length === 0 ? (
         <div className="mt-12 rounded-3xl border-2 border-dashed border-burgundy/25 bg-white p-10 text-center shadow-sm md:p-14">

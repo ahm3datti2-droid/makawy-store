@@ -148,13 +148,25 @@ export default async function Home() {
               href={`/category/${c.slug}`}
               className="group overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-burgundy/10 transition hover:-translate-y-1 hover:shadow-xl"
             >
-              <div
-                className={`flex h-24 items-center justify-center bg-gradient-to-br ${c.gradient} text-white`}
-              >
-                <span className="rounded-full bg-white/20 p-3.5 backdrop-blur-sm transition group-hover:scale-110">
-                  <Icon name={c.icon} className="h-9 w-9" />
-                </span>
-              </div>
+              {c.imageUrl ? (
+                <div className="relative h-24 overflow-hidden">
+                  <Image
+                    src={c.imageUrl}
+                    alt={c.name}
+                    fill
+                    className="object-cover transition group-hover:scale-105"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                  />
+                </div>
+              ) : (
+                <div
+                  className={`flex h-24 items-center justify-center bg-gradient-to-br ${c.gradient} text-white`}
+                >
+                  <span className="rounded-full bg-white/20 p-3.5 backdrop-blur-sm transition group-hover:scale-110">
+                    <Icon name={c.icon} className="h-9 w-9" />
+                  </span>
+                </div>
+              )}
               <div className="p-4">
                 <h3 className="text-base font-extrabold text-burgundy transition group-hover:text-brand-orange">
                   {c.name}
@@ -189,30 +201,32 @@ export default async function Home() {
         </section>
       )}
 
-      {/* ===== (ب) ليه مكاوي ===== */}
-      <section id="why" className="scroll-mt-28 bg-burgundy py-16 text-white md:py-20">
+      {/* ===== (ب) ليه مكاوي — شريط رفيع بدل 4 بطاقات كبيرة ===== */}
+      <section id="why" className="scroll-mt-28 bg-burgundy py-10 text-white md:py-12">
         <div className="mx-auto max-w-7xl px-4 md:px-8">
           <SectionHead
             eyebrow="ليه مكاوي؟"
             title="لأن بيتك يستاهل الأحسن"
             dark
           />
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f) => (
               <div
                 key={f.title}
-                className="rounded-3xl bg-white/10 p-6 ring-1 ring-white/15 backdrop-blur transition hover:bg-white/15"
+                className="flex items-start gap-3 rounded-2xl bg-white/10 px-4 py-4 ring-1 ring-white/15 backdrop-blur transition hover:bg-white/15"
               >
-                <span className="inline-flex rounded-full bg-brand-gold/20 p-3 text-brand-gold">
+                <span className="shrink-0 rounded-full bg-brand-gold/20 p-2 text-brand-gold">
                   <Icon
                     name={f.icon === "sparkles" ? "refresh" : f.icon}
-                    className="h-7 w-7"
+                    className="h-5 w-5"
                   />
                 </span>
-                <h3 className="mt-4 text-lg font-extrabold">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/80">
-                  {f.text}
-                </p>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-extrabold">{f.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-white/75">
+                    {f.text}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -220,67 +234,61 @@ export default async function Home() {
       </section>
 
       {/* ===== (ج) طرق الدفع — العرض الوحيد لبيانات الدفع ===== */}
-      <section id="payment" className="mx-auto max-w-5xl scroll-mt-28 px-4 py-16 md:px-8 md:py-20">
+      <section id="payment" className="mx-auto max-w-5xl scroll-mt-28 px-4 py-10 md:px-8 md:py-12">
         <SectionHead
           eyebrow="ادفعي بأمان"
           title="طرق الدفع"
           subtitle="حوّلي على إنستا باي أو فودافون كاش، وبعدين ابعتي صورة التحويل على واتساب لتأكيد طلبك."
         />
-        <div className="mt-10">
+        <div className="mt-6">
           <PaymentMethodsBlock />
         </div>
       </section>
 
-      {/* ===== (د) نموذج الطلب ===== */}
-      <section id="order" className="mx-auto max-w-7xl scroll-mt-28 px-4 pb-16 md:px-8 md:pb-20">
+      {/* ===== (د+هـ) الطلب + زورينا — قسم واحد جنب بعض بدل قسمين مكدّسين ===== */}
+      <section id="order" className="mx-auto max-w-7xl scroll-mt-28 px-4 pb-10 pt-2 md:px-8 md:pb-12">
         <SectionHead
           eyebrow="اطلبي دلوقتي"
           title="اطلبي في دقيقة… على واتساب"
           subtitle="املي البيانات وهنحوّلك لواتساب المحل برسالة جاهزة — من غير تسجيل ومن غير دفع أونلاين."
         />
-        <div className="mt-10">
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <OrderForm paymentMethods={paymentMethods} />
-        </div>
-      </section>
-
-      {/* ===== (هـ) زورينا ===== */}
-      <section id="contact" className="scroll-mt-28 border-t border-burgundy/10 bg-white py-16 md:py-20">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-2 md:px-8">
-          <div>
+          <div id="contact" className="scroll-mt-28 rounded-3xl bg-white p-6 shadow-lg ring-1 ring-burgundy/10">
             <span className="eyebrow text-brand-orange">زورينا في المحل</span>
-            <h2 className="mt-4 text-3xl font-black text-burgundy md:text-4xl">
+            <h2 className="mt-2 text-xl font-black text-burgundy">
               مستنيينك في الإسماعيلية
             </h2>
-            <ul className="mt-8 space-y-5">
-              <li className="flex gap-4">
-                <span className="shrink-0 rounded-full bg-creamdark p-3 text-burgundy">
-                  <Icon name="pin" className="h-6 w-6" />
+            <ul className="mt-5 space-y-4">
+              <li className="flex gap-3">
+                <span className="shrink-0 rounded-full bg-creamdark p-2.5 text-burgundy">
+                  <Icon name="pin" className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-extrabold">العنوان</p>
-                  <p className="mt-1 text-sm leading-relaxed text-ink/70">
+                  <p className="text-sm font-extrabold">العنوان</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-ink/70">
                     {ADDRESS}
                   </p>
                 </div>
               </li>
-              <li className="flex gap-4">
-                <span className="shrink-0 rounded-full bg-creamdark p-3 text-burgundy">
-                  <Icon name="clock" className="h-6 w-6" />
+              <li className="flex gap-3">
+                <span className="shrink-0 rounded-full bg-creamdark p-2.5 text-burgundy">
+                  <Icon name="clock" className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-extrabold">المواعيد</p>
-                  <p className="mt-1 text-sm text-ink/70">
+                  <p className="text-sm font-extrabold">المواعيد</p>
+                  <p className="mt-0.5 text-xs text-ink/70">
                     {HOURS} — {SERVICE_AREA}
                   </p>
                 </div>
               </li>
-              <li className="flex gap-4">
-                <span className="shrink-0 rounded-full bg-creamdark p-3 text-burgundy">
-                  <Icon name="phone" className="h-6 w-6" />
+              <li className="flex gap-3">
+                <span className="shrink-0 rounded-full bg-creamdark p-2.5 text-burgundy">
+                  <Icon name="phone" className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="font-extrabold">التليفون</p>
-                  <p className="mt-1 text-sm text-ink/70">
+                  <p className="text-sm font-extrabold">التليفون</p>
+                  <p className="mt-0.5 text-xs text-ink/70">
                     <a href="tel:+201281644468" className="font-bold text-burgundy">
                       {PHONE_DISPLAY}
                     </a>
@@ -292,41 +300,38 @@ export default async function Home() {
               href={MAPS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-outline mt-8 text-sm"
+              className="btn-outline mt-5 text-sm"
             >
               افتحي العنوان على خرائط جوجل
             </a>
-          </div>
-          <div className="rounded-3xl bg-cream p-6 ring-1 ring-burgundy/10 md:p-8">
-            <h3 className="text-xl font-extrabold text-burgundy">
-              تابعينا على السوشيال
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink/70">
-              التشكيلات الجديدة والعروض بتنزل أول بأول على فيسبوك وإنستجرام.
-            </p>
-            <div className="mt-6 space-y-3">
-              <a
-                href={FACEBOOK_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-burgundy/10 transition hover:shadow-md"
-              >
-                <span className="font-extrabold text-burgundy">فيسبوك</span>
-                <span className="text-sm font-bold text-ink/60">
-                  190 ألف متابع ←
-                </span>
-              </a>
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-burgundy/10 transition hover:shadow-md"
-              >
-                <span className="font-extrabold text-burgundy">إنستجرام</span>
-                <span className="text-sm font-bold text-ink/60">
-                  {INSTAGRAM_HANDLE} ←
-                </span>
-              </a>
+            <div className="mt-6 border-t border-burgundy/10 pt-5">
+              <p className="text-sm font-extrabold text-burgundy">
+                تابعينا على السوشيال
+              </p>
+              <div className="mt-3 space-y-2">
+                <a
+                  href={FACEBOOK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-xl bg-cream px-4 py-3 ring-1 ring-burgundy/10 transition hover:shadow-sm"
+                >
+                  <span className="text-sm font-extrabold text-burgundy">فيسبوك</span>
+                  <span className="text-xs font-bold text-ink/60">
+                    190 ألف متابع ←
+                  </span>
+                </a>
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-xl bg-cream px-4 py-3 ring-1 ring-burgundy/10 transition hover:shadow-sm"
+                >
+                  <span className="text-sm font-extrabold text-burgundy">إنستجرام</span>
+                  <span className="text-xs font-bold text-ink/60">
+                    {INSTAGRAM_HANDLE} ←
+                  </span>
+                </a>
+              </div>
             </div>
           </div>
         </div>

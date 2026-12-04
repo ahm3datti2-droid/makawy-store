@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin", label: "لوحة التحكم", icon: "🏠" },
   { href: "/admin/products", label: "المنتجات", icon: "🛍️" },
   { href: "/admin/categories", label: "الأقسام", icon: "🗂️" },
+  { href: "/admin/password", label: "تغيير كلمة السر", icon: "🔑" },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {

@@ -44,6 +44,8 @@ export interface PublicCategory {
   line: string;
   gradient: string;
   icon: string;
+  /** صورة حقيقية للقسم من عمود image_url في قاعدة البيانات — null = مفيش صورة بعد */
+  imageUrl: string | null;
 }
 
 export interface PublicProduct {
@@ -69,6 +71,7 @@ function toPublicCategory(row: DbCategory): PublicCategory {
     line: row.description?.trim() || fallback?.line || "",
     gradient: fallback?.gradient || "from-burgundy to-[#A4133C]",
     icon: fallback?.icon || "layers",
+    imageUrl: row.image_url?.trim() || null,
   };
 }
 
@@ -149,6 +152,7 @@ function fallbackData(): StoreData {
       line: c.line,
       gradient: c.gradient,
       icon: c.icon,
+      imageUrl: null,
     })),
     products: [],
     paymentMethods: PAYMENT_METHODS,
