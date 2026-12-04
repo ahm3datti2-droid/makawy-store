@@ -10,6 +10,7 @@ import {
   STORE_NAME,
   whatsappGeneralUrl,
 } from "@/lib/site";
+import PaymentMethodsBlock from "@/components/PaymentMethodsBlock";
 
 export default function Footer() {
   return (
@@ -116,6 +117,12 @@ export default function Footer() {
             </li>
             <li className="pt-1 text-white/60">{ADDRESS}</li>
           </ul>
+          <h3 className="mt-6 text-sm font-extrabold tracking-wide text-brand-gold">
+            طرق الدفع
+          </h3>
+          <div className="mt-3">
+            <PaymentMethodsBlock variant="compact" />
+          </div>
         </div>
       </div>
       <div className="border-t border-white/10 py-4 text-center text-xs text-white/60">

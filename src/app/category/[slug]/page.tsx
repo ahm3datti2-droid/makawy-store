@@ -1,0 +1,67 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getStoreCategory, getStoreProductsInCategory } from "@/lib/store";
+import ProductCard from "@/components/ProductCard";
+import { STORE_NAME, whatsappCategoryUrl } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
+  const cat = await getStoreCategory(params.slug);
+  if (!cat) return { title: `القسم غير موجود | ${STORE_NAME}` };
+  return {
+    title: `${cat.name} | ${STORE_NAME}`,
+    description: `${cat.name} — ${cat.line} الطلب عبر واتساب 01281644468.`,
+  };
+}
+
+export default async function CategoryPage({ params }: { params: { slug: string } }) {
+  const cat = await getStoreCategory(params.slug);
+  if (!cat) notFound();
+  const products = await getStoreProductsInCategory(cat.slug);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-12 md:px-8">
+      <nav className="text-xs text-ink/50" aria-label="مسار التنقل">
+        <Link href="/" className="hover:underline">
+          الرئيسية
+        </Link>
+        {" / "}
+        <span className="font-bold text-ink">{cat.name}</span>
+      </nav>
+
+      <p className="eyebrow mt-8 text-brand-orange">تشكيلاتنا</p>
+      <h1 className="mt-3 text-4xl font-black text-burgundy md:text-5xl">{cat.name}</h1>
+      <p className="mt-3 max-w-2xl leading-relaxed text-ink/70">{cat.line}</p>
+
+      {products.length === 0 ? (
+        <div className="mt-12 rounded-3xl border-2 border-dashed border-burgundy/25 bg-white p-10 text-center shadow-sm">
+          <p className="text-2xl font-black text-burgundy">تشكيلة جديدة قريباً</p>
+          <p className="mx-auto mt-3 max-w-md leading-relaxed text-ink/70">
+            لسه بنجهّز تشكيلة «{cat.name}» — اسألي على واتساب عن المتاح
+            دلوقتي والأسعار، وهنرد عليكي فوراً.
+          </p>
+          <a
+            href={whatsappCategoryUrl(cat.name)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-block rounded-full bg-[#25D366] px-8 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:bg-[#1DA851]"
+          >
+            اسألي على واتساب
+          </a>
+        </div>
+      ) : (
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -23,6 +23,28 @@ body {
   color: #ffffff;
 }
 
+/* ---------- لوحة التحكم ---------- */
+@layer components {
+  .admin-input {
+    @apply w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-900 outline-none transition focus:border-burgundy focus:ring-2 focus:ring-burgundy/20;
+  }
+  .admin-label {
+    @apply mb-1.5 block text-xs font-black text-neutral-700;
+  }
+  .admin-btn-gold {
+    @apply rounded-full bg-brand-gold px-6 py-3 text-sm font-black text-burgundy-dark transition hover:bg-[#FFD34D] disabled:opacity-50;
+  }
+  .admin-btn-dark {
+    @apply rounded-full bg-burgundy px-6 py-3 text-sm font-black text-white transition hover:bg-burgundy-dark disabled:opacity-50;
+  }
+  .admin-btn-ghost {
+    @apply rounded-full border border-neutral-300 bg-white px-5 py-2.5 text-xs font-bold text-neutral-700 transition hover:border-burgundy disabled:opacity-50;
+  }
+  .admin-card {
+    @apply rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm;
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;

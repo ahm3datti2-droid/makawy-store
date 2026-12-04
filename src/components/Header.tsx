@@ -7,6 +7,7 @@ const NAV = [
   { href: "#categories", label: "تشكيلاتنا" },
   { href: "#why", label: "ليه مكاوي" },
   { href: "#order", label: "اطلبي" },
+  { href: "#payment", label: "الدفع" },
   { href: "#contact", label: "تواصل" },
 ];
 

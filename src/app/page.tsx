@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORIES, FEATURES } from "@/data/categories";
+import { FEATURES } from "@/data/categories";
+import { getStoreData } from "@/lib/store";
 import { Icon } from "@/components/Icons";
 import OrderForm from "@/components/OrderForm";
+import PaymentMethodsBlock from "@/components/PaymentMethodsBlock";
 import {
   ADDRESS,
   FACEBOOK_URL,
@@ -20,7 +22,10 @@ import {
   whatsappGeneralUrl,
 } from "@/lib/site";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const { categories: CATEGORIES, paymentMethods } = await getStoreData();
   return (
     <>
       {/* ===== Hero ===== */}
@@ -37,8 +42,9 @@ export default function Home() {
               <span className="text-gradient-gold">ومدلّعة كل البنات</span>
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-ink/75">
-              {SLOGAN} ❤️ — ملايات ومفارش وبطاطين ومراتب ومخدات ومفروشات
-              عرايس وأطفال، بخامات أصلية وتشكيلات جديدة باستمرار.
+              {SLOGAN} ❤️ — بطاطين ولحاف وملايات وفوط وكوفرتات
+              ودفايات وبديل سجاد ومفارش قطيفة وزينة عرايس وكفر أنتريه،
+              بخامات أصلية وتشكيلات جديدة باستمرار.
             </p>
             <p className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-ink/60 md:justify-start">
               <span className="text-burgundy">
@@ -129,24 +135,30 @@ export default function Home() {
               key={c.slug}
               className="group overflow-hidden rounded-3xl bg-white shadow-md ring-1 ring-burgundy/10 transition hover:-translate-y-1 hover:shadow-xl"
             >
-              <div
+              <Link
+                href={`/category/${c.slug}`}
                 className={`flex h-36 items-center justify-center bg-gradient-to-br ${c.gradient} text-white`}
               >
                 <span className="rounded-full bg-white/20 p-5 backdrop-blur-sm transition group-hover:scale-110">
                   <Icon name={c.icon} className="h-12 w-12" />
                 </span>
-              </div>
+              </Link>
               <div className="p-6">
-                <h3 className="text-xl font-extrabold text-burgundy">
-                  {c.name}
-                </h3>
+                <Link href={`/category/${c.slug}`}>
+                  <h3 className="text-xl font-extrabold text-burgundy transition group-hover:text-brand-orange">
+                    {c.name}
+                  </h3>
+                </Link>
                 <p className="mt-2 text-sm leading-relaxed text-ink/70">
                   {c.line}
                 </p>
                 <div className="mt-5 flex items-center justify-between">
-                  <span className="rounded-full bg-creamdark px-3 py-1 text-xs font-bold text-brand-orange">
-                    السعر عبر واتساب
-                  </span>
+                  <Link
+                    href={`/category/${c.slug}`}
+                    className="rounded-full bg-creamdark px-3 py-1 text-xs font-bold text-brand-orange transition hover:bg-burgundy hover:text-white"
+                  >
+                    شوفي المنتجات ←
+                  </Link>
                   <a
                     href={whatsappCategoryUrl(c.name)}
                     target="_blank"
@@ -203,7 +215,24 @@ export default function Home() {
           </p>
         </div>
         <div className="mt-10">
-          <OrderForm />
+          <OrderForm paymentMethods={paymentMethods} />
+        </div>
+      </section>
+
+      {/* ===== Payment methods ===== */}
+      <section id="payment" className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20">
+        <div className="text-center">
+          <p className="eyebrow text-brand-orange">طرق الدفع</p>
+          <h2 className="mt-3 text-3xl font-black text-burgundy md:text-4xl">
+            ادفعي بالطريقة اللي تريحك
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-ink/70">
+            حوّلي على إنستا باي أو فودافون كاش، وبعدين ابعتي صورة التحويل
+            على واتساب لتأكيد طلبك.
+          </p>
+        </div>
+        <div className="mt-10">
+          <PaymentMethodsBlock variant="cards" />
         </div>
       </section>
 
@@ -311,6 +340,10 @@ export default function Home() {
                 <span>واتساب المحل</span>
                 <span className="text-sm">{PHONE_DISPLAY} ←</span>
               </a>
+            </div>
+            <h3 className="mt-6 text-lg font-extrabold text-burgundy">طرق الدفع</h3>
+            <div className="mt-3">
+              <PaymentMethodsBlock variant="compact" />
             </div>
           </div>
         </div>

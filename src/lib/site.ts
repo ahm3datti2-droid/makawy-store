@@ -18,7 +18,26 @@ export const LINKTREE_URL = "https://linktr.ee/mekawy.ismailia";
 export const MAPS_URL =
   "https://www.google.com/maps/search/?api=1&query=" +
   encodeURIComponent("شارع حسين حجازي الإسماعيلية");
-export const SITE_URL = "https://makawy-store.vercel.app";
+export const SITE_URL = "https://www.mekkawy-ismalia.store";
+
+export interface PaymentMethods {
+  instapay: string;
+  vodafoneCash: string;
+}
+
+/**
+ * طرق الدفع — القيم دي بالظبط كما حددها أحمد، من غير أي تعديل.
+ * قابلة للتعديل من لوحة التحكم (/admin ← إعدادات الدفع) وتُحفظ في
+ * جدول site_settings — والقيم دي هي الـ fallback لما الإعدادات
+ * لسه مش موجودة في قاعدة البيانات.
+ */
+export const PAYMENT_METHODS: PaymentMethods = {
+  instapay: "abdulrahmanmickawy",
+  vodafoneCash: "01015138755",
+};
+
+/** رابط الاتصال برقم فودافون كاش (01015138755 → +201015138755) */
+export const VODAFONE_CASH_TEL = "tel:+201015138755";
 
 export const STATS = {
   followers: "190 ألف",
@@ -36,6 +55,21 @@ export function whatsappGeneralUrl(message?: string): string {
   return `https://wa.me/${PHONE_INTL}?text=${encodeURIComponent(text)}`;
 }
 
+/** رابط واتساب لطلب منتج معيّن — الرسالة فيها اسم المنتج وسعره لو موجود. */
+export function whatsappProductUrl(productName: string, price: number | null): string {
+  const lines = [
+    "أهلاً مكاوي للمفروشات،",
+    `عايزة أطلب: ${productName}`,
+  ];
+  if (price !== null && price !== undefined) {
+    lines.push(`السعر: ${new Intl.NumberFormat("ar-EG").format(price)} ج.م`);
+  }
+  lines.push("ممكن تأكيد التوفر والتوصيل؟");
+  return `https://wa.me/${PHONE_INTL}?text=${encodeURIComponent(
+    lines.join("\n")
+  )}`;
+}
+
 /** رابط واتساب لسؤال عن قسم معيّن — السعر عبر واتساب. */
 export function whatsappCategoryUrl(categoryName: string): string {
   const text = `أهلاً مكاوي للمفروشات، عايزة أسأل عن قسم: ${categoryName}\nممكن الأسعار والتشكيلات المتاحة؟`;
@@ -48,6 +82,7 @@ export function whatsappOrderUrl(opts: {
   phone: string;
   category: string;
   message: string;
+  payment?: string;
 }): string {
   const lines = [
     "أهلاً مكاوي للمفروشات، عايزة أطلب:",
@@ -55,6 +90,7 @@ export function whatsappOrderUrl(opts: {
     `رقم الموبايل: ${opts.phone}`,
     `القسم: ${opts.category}`,
   ];
+  if (opts.payment) lines.push(`طريقة الدفع: ${opts.payment}`);
   if (opts.message.trim()) lines.push(`رسالتي: ${opts.message.trim()}`);
   lines.push("ممكن السعر وتأكيد التوفر؟");
   return `https://wa.me/${PHONE_INTL}?text=${encodeURIComponent(
