@@ -52,11 +52,6 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <Link href="#featured" className="transition hover:text-white">
-                منتجات مميزة
-              </Link>
-            </li>
-            <li>
               <Link href="#why" className="transition hover:text-white">
                 ليه مكاوي؟
               </Link>
