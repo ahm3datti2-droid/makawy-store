@@ -79,19 +79,23 @@ export function whatsappCategoryUrl(categoryName: string): string {
 export function whatsappOrderUrl(opts: {
   name: string;
   phone: string;
+  address: string;
   category: string;
   product?: string;
   message: string;
   payment?: string;
+  receipt?: string;
 }): string {
   const lines = [
     "أهلاً مكاوي للمفروشات، عايزة أطلب:",
     `الاسم: ${opts.name}`,
     `رقم الموبايل: ${opts.phone}`,
+    `العنوان: ${opts.address.trim()}`,
     `القسم: ${opts.category}`,
   ];
   if (opts.product?.trim()) lines.push(`المنتج: ${opts.product.trim()}`);
   if (opts.payment) lines.push(`طريقة الدفع: ${opts.payment}`);
+  if (opts.receipt) lines.push(`إيصال التحويل: ${opts.receipt}`);
   if (opts.message.trim()) lines.push(`رسالتي: ${opts.message.trim()}`);
   lines.push("ممكن السعر وتأكيد التوفر؟");
   return `https://wa.me/${PHONE_INTL}?text=${encodeURIComponent(

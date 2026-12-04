@@ -2,12 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { PublicProduct } from "@/lib/store";
 import { formatPrice } from "@/lib/format";
-import { whatsappProductUrl } from "@/lib/site";
 
 /**
  * بطاقة منتج على نمط المتاجر: صورة كبيرة فوق، شارة خصم %
  * (لما الأدمن يدخل سعر قديم أكبر من السعر)، الاسم، السعر بالجنيه
- * وتحته القديم مشطوب، وزر طلب واحد على واتساب.
+ * وتحته القديم مشطوب، وزر «اطلبي دلوقتي» بيفتح نموذج الطلب
+ * والمنتج متعبّي فيه (الاسم والرقم والعنوان والدفع وإرفاق الإيصال).
  * السعر الحقيقي اللي دخّله الأدمن فقط؛ لو مفيش سعر: «السعر عبر واتساب».
  * لا توجد مقاسات/متغيرات في بيانات المنتج، فلا تُعرض أي شرائح مخترعة.
  */
@@ -69,14 +69,12 @@ export default function ProductCard({ product }: { product: PublicProduct }) {
           )}
         </p>
         <div className="mt-4 flex flex-1 items-end">
-          <a
-            href={whatsappProductUrl(product.name, product.price)}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href={`/?product=${encodeURIComponent(product.name)}#order`}
             className="btn-whatsapp-sm w-full py-3 text-sm"
           >
-            اطلبي واتساب
-          </a>
+            اطلبي دلوقتي
+          </Link>
         </div>
       </div>
     </article>

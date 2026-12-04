@@ -1,25 +1,42 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CATEGORIES } from "@/data/categories";
 import { whatsappOrderUrl, whatsappGeneralUrl, type PaymentMethods, VODAFONE_CASH_TEL } from "@/lib/site";
 import CopyButton from "@/components/CopyButton";
 
 /**
- * نموذج طلب بسيط — يبني رسالة واتساب جاهزة ويفتحها.
+ * نموذج طلب — يبني رسالة واتساب جاهزة ويفتحها.
  * بدون باك-إند وبدون إرسال وهمي.
+ * زر «اطلبي» في أي منتج بيفتح النموذج ده والمنتج متعبّي
+ * (?product=اسم المنتج) — والعميل يكمّل الاسم والرقم والعنوان
+ * والدفع وإرفاق الإيصال من نفس النموذج.
  * بعد الإرسال بيعرض تفاصيل الدفع المختارة مع زر نسخ
  * وزر «ابعت صورة التحويل على واتساب».
  */
 export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentMethods }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
   const [category, setCategory] = useState(CATEGORIES[0].name);
   const [product, setProduct] = useState("");
   const [payment, setPayment] = useState<"" | "instapay" | "vodafone">("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState<"" | "instapay" | "vodafone">("");
+
+  /** تعبئة المنتج (والقسم لو اتبعت) من رابط زر «اطلبي» في بطاقة المنتج */
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const p = searchParams.get("product");
+    const c = searchParams.get("category");
+    if (p) {
+      setProduct(p);
+      document.getElementById("order")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (c && CATEGORIES.some((cat) => cat.name === c)) setCategory(c);
+  }, [searchParams]);
   const [receiptUrl, setReceiptUrl] = useState("");
   const [receiptName, setReceiptName] = useState("");
   const [receiptPreview, setReceiptPreview] = useState("");
@@ -77,6 +94,10 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
       setError("اكتبي رقم موبايل صحيح (11 رقم يبدأ بـ 01).");
       return;
     }
+    if (!address.trim()) {
+      setError("اكتبي عنوان التوصيل عشان نعرف نوصّلك الطلب.");
+      return;
+    }
     if (!payment) {
       setError("اختاري طريقة الدفع (إنستا باي أو فودافون كاش).");
       return;
@@ -85,10 +106,12 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
     const url = whatsappOrderUrl({
       name: name.trim(),
       phone: phone.trim(),
+      address: address.trim(),
       category,
       product,
       message,
       payment: paymentLabel(payment),
+      receipt: receiptUrl || undefined,
     });
     window.open(url, "_blank", "noopener,noreferrer");
     setSubmitted(payment);
@@ -128,6 +151,19 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
               className={`${inputCls} text-left`}
             />
           </div>
+        </div>
+        <div className="mt-4">
+          <label htmlFor="order-address" className="mb-1.5 block text-sm font-bold text-ink">
+            العنوان *
+          </label>
+          <input
+            id="order-address"
+            type="text"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            placeholder="عنوان التوصيل بالتفصيل"
+            className={inputCls}
+          />
         </div>
         <div className="mt-4">
           <label htmlFor="order-product" className="mb-1.5 block text-sm font-bold text-ink">
@@ -210,6 +246,54 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
             </label>
           </div>
         </fieldset>
+        {/* ===== إرفاق إثبات الإيصال — باين في النموذج نفسه ===== */}
+        <div className="mt-4 rounded-2xl bg-cream p-4 ring-1 ring-burgundy/10">
+          <p className="text-sm font-extrabold text-burgundy">ارفق إثبات الإيصال (اختياري)</p>
+          <p className="mt-1 text-xs leading-relaxed text-ink/60">
+            اختاري طريقة الدفع وحوّلي، وبعدين صوّري سكرين شوت الإيصال وارفقها
+            هنا — هيتبعت لينكها مع طلبك على واتساب والمحل يشوفها على طول.
+          </p>
+          {receiptStatus === "done" && receiptPreview ? (
+            <div className="mt-3 flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={receiptPreview}
+                alt="إثبات الإيصال"
+                className="h-16 w-16 rounded-xl object-cover ring-1 ring-burgundy/20"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-extrabold text-green-700">تم رفع الإيصال ✓</p>
+                <p className="mt-0.5 truncate text-xs text-ink/60">{receiptName}</p>
+              </div>
+              <label
+                htmlFor="receipt-file"
+                className="shrink-0 cursor-pointer rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-burgundy ring-1 ring-burgundy/20 transition hover:bg-burgundy/5"
+              >
+                غيّر الصورة
+              </label>
+            </div>
+          ) : (
+            <label
+              htmlFor="receipt-file"
+              className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-burgundy/30 bg-white px-4 py-3 text-sm font-extrabold text-burgundy transition hover:border-burgundy hover:bg-burgundy/5"
+            >
+              {receiptStatus === "uploading" ? "جاري رفع الإيصال" : "📎 ارفق صورة الإيصال"}
+            </label>
+          )}
+          <input
+            id="receipt-file"
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              void handleReceiptChange(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          {receiptStatus === "error" && receiptError && (
+            <p className="mt-2 text-xs font-bold text-red-700">{receiptError}</p>
+          )}
+        </div>
         <div className="mt-4">
           <label htmlFor="order-message" className="mb-1.5 block text-sm font-bold text-ink">
             رسالتك (اختياري)
@@ -219,7 +303,7 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
             rows={3}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="مثال: عايزة ملاية قطن مقاس كبير لون بيج…"
+            placeholder="مثال: عايزة ملاية قطن مقاس كبير لون بيج"
             className={inputCls}
           />
         </div>
@@ -260,54 +344,6 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
             <CopyButton
               text={submitted === "instapay" ? paymentMethods.instapay : paymentMethods.vodafoneCash}
             />
-          </div>
-          {/* ===== إرفاق إثبات الإيصال ===== */}
-          <div className="mt-4 rounded-2xl bg-white p-4 ring-1 ring-burgundy/10">
-            <p className="text-sm font-extrabold text-burgundy">ارفق إثبات الإيصال</p>
-            <p className="mt-1 text-xs leading-relaxed text-ink/60">
-              صوّر سكرين شوت التحويل وارفقه هنا — هيتبعت لينكه مع رسالتك على
-              واتساب والمحل يشوفه على طول.
-            </p>
-            {receiptStatus === "done" && receiptPreview ? (
-              <div className="mt-3 flex items-center gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={receiptPreview}
-                  alt="إثبات الإيصال"
-                  className="h-16 w-16 rounded-xl object-cover ring-1 ring-burgundy/20"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-extrabold text-green-700">تم رفع الإيصال ✓</p>
-                  <p className="mt-0.5 truncate text-xs text-ink/60">{receiptName}</p>
-                </div>
-                <label
-                  htmlFor="receipt-file"
-                  className="shrink-0 cursor-pointer rounded-full bg-cream px-3 py-1.5 text-xs font-extrabold text-burgundy ring-1 ring-burgundy/20 transition hover:bg-burgundy/5"
-                >
-                  غيّر الصورة
-                </label>
-              </div>
-            ) : (
-              <label
-                htmlFor="receipt-file"
-                className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-burgundy/30 bg-cream px-4 py-3 text-sm font-extrabold text-burgundy transition hover:border-burgundy hover:bg-burgundy/5"
-              >
-                {receiptStatus === "uploading" ? "جاري رفع الإيصال…" : "📎 ارفق صورة الإيصال"}
-              </label>
-            )}
-            <input
-              id="receipt-file"
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={(e) => {
-                void handleReceiptChange(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-            {receiptStatus === "error" && receiptError && (
-              <p className="mt-2 text-xs font-bold text-red-700">{receiptError}</p>
-            )}
           </div>
           <a
             href={whatsappGeneralUrl(

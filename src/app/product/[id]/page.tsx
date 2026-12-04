@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getStoreProduct, getStoreCategory, getRelatedProducts } from "@/lib/store";
 import { formatPrice } from "@/lib/format";
-import { STORE_NAME, whatsappProductUrl } from "@/lib/site";
+import { STORE_NAME } from "@/lib/site";
 import ProductCard from "@/components/ProductCard";
 import ProductGallery from "@/components/ProductGallery";
 
@@ -110,16 +110,17 @@ export default async function ProductPage({ params }: { params: { id: string } }
             )}
           </div>
 
-          <a
-            href={whatsappProductUrl(product.name, product.price)}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href={`/?product=${encodeURIComponent(product.name)}${
+              category ? `&category=${encodeURIComponent(category.name)}` : ""
+            }#order`}
             className="btn-whatsapp mt-6 w-full"
           >
-            اطلبي عبر واتساب
-          </a>
+            اطلبي دلوقتي
+          </Link>
           <p className="mt-3 text-center text-xs text-ink/50">
-            الرسالة هتوصل جاهزة باسم المنتج وسعره — زوّدي أي سؤال قبل الإرسال.
+            هتملي بياناتك (الاسم والرقم والعنوان وطريقة الدفع) وبعدين الطلب
+            يتبعت واتساب للمحل — وممكن ترفقي صورة الإيصال معاه.
           </p>
         </div>
       </div>

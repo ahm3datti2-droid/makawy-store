@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FEATURES } from "@/data/categories";
@@ -131,7 +132,7 @@ export default async function Home() {
       <section id="categories" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-16 md:px-8 md:py-20">
         <SectionHead
           eyebrow="تشكيلاتنا"
-          title="كل اللي بيتك محتاجه… في مكان واحد"
+          title="كل اللي بيتك محتاجه في مكان واحد"
           subtitle="اختاري القسم وادخلي تشوفي المنتجات المتاحة — والسعر عبر واتساب."
         />
         <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
@@ -234,7 +235,15 @@ export default async function Home() {
           subtitle="املي البيانات وهنحوّلك لواتساب المحل برسالة جاهزة — من غير تسجيل ومن غير دفع أونلاين."
         />
         <div className="mx-auto mt-8 max-w-2xl">
-          <OrderForm paymentMethods={paymentMethods} />
+          <Suspense
+            fallback={
+              <div className="py-10 text-center text-sm font-bold text-ink/60">
+                جاري تحميل نموذج الطلب
+              </div>
+            }
+          >
+            <OrderForm paymentMethods={paymentMethods} />
+          </Suspense>
         </div>
       </section>
     </>
