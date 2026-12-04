@@ -4,15 +4,8 @@ import { FEATURES } from "@/data/categories";
 import { getStoreData } from "@/lib/store";
 import { Icon } from "@/components/Icons";
 import OrderForm from "@/components/OrderForm";
-import PaymentMethodsBlock from "@/components/PaymentMethodsBlock";
 import {
   ADDRESS,
-  FACEBOOK_URL,
-  HOURS,
-  INSTAGRAM_URL,
-  INSTAGRAM_HANDLE,
-  MAPS_URL,
-  PHONE_DISPLAY,
   SERVICE_AREA,
   SLOGAN,
   STATS,
@@ -233,107 +226,15 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ===== (ج) طرق الدفع — العرض الوحيد لبيانات الدفع ===== */}
-      <section id="payment" className="mx-auto max-w-5xl scroll-mt-28 px-4 py-10 md:px-8 md:py-12">
-        <SectionHead
-          eyebrow="ادفعي بأمان"
-          title="طرق الدفع"
-          subtitle="حوّلي على إنستا باي أو فودافون كاش، وبعدين ابعتي صورة التحويل على واتساب لتأكيد طلبك."
-        />
-        <div className="mt-6">
-          <PaymentMethodsBlock />
-        </div>
-      </section>
-
-      {/* ===== (د+هـ) الطلب + زورينا — قسم واحد جنب بعض بدل قسمين مكدّسين ===== */}
+      {/* ===== الطلب — نموذج واحد في النص، بلا أي بلوكات جنبه ===== */}
       <section id="order" className="mx-auto max-w-7xl scroll-mt-28 px-4 pb-10 pt-2 md:px-8 md:pb-12">
         <SectionHead
           eyebrow="اطلبي دلوقتي"
           title="اطلبي في دقيقة… على واتساب"
           subtitle="املي البيانات وهنحوّلك لواتساب المحل برسالة جاهزة — من غير تسجيل ومن غير دفع أونلاين."
         />
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="mx-auto mt-8 max-w-2xl">
           <OrderForm paymentMethods={paymentMethods} />
-          <div id="contact" className="scroll-mt-28 rounded-3xl bg-white p-6 shadow-lg ring-1 ring-burgundy/10">
-            <span className="eyebrow text-brand-orange">زورينا في المحل</span>
-            <h2 className="mt-2 text-xl font-black text-burgundy">
-              مستنيينك في الإسماعيلية
-            </h2>
-            <ul className="mt-5 space-y-4">
-              <li className="flex gap-3">
-                <span className="shrink-0 rounded-full bg-creamdark p-2.5 text-burgundy">
-                  <Icon name="pin" className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-extrabold">العنوان</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-ink/70">
-                    {ADDRESS}
-                  </p>
-                </div>
-              </li>
-              <li className="flex gap-3">
-                <span className="shrink-0 rounded-full bg-creamdark p-2.5 text-burgundy">
-                  <Icon name="clock" className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-extrabold">المواعيد</p>
-                  <p className="mt-0.5 text-xs text-ink/70">
-                    {HOURS} — {SERVICE_AREA}
-                  </p>
-                </div>
-              </li>
-              <li className="flex gap-3">
-                <span className="shrink-0 rounded-full bg-creamdark p-2.5 text-burgundy">
-                  <Icon name="phone" className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-extrabold">التليفون</p>
-                  <p className="mt-0.5 text-xs text-ink/70">
-                    <a href="tel:+201281644468" className="font-bold text-burgundy">
-                      {PHONE_DISPLAY}
-                    </a>
-                  </p>
-                </div>
-              </li>
-            </ul>
-            <a
-              href={MAPS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-outline mt-5 text-sm"
-            >
-              افتحي العنوان على خرائط جوجل
-            </a>
-            <div className="mt-6 border-t border-burgundy/10 pt-5">
-              <p className="text-sm font-extrabold text-burgundy">
-                تابعينا على السوشيال
-              </p>
-              <div className="mt-3 space-y-2">
-                <a
-                  href={FACEBOOK_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl bg-cream px-4 py-3 ring-1 ring-burgundy/10 transition hover:shadow-sm"
-                >
-                  <span className="text-sm font-extrabold text-burgundy">فيسبوك</span>
-                  <span className="text-xs font-bold text-ink/60">
-                    190 ألف متابع ←
-                  </span>
-                </a>
-                <a
-                  href={INSTAGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl bg-cream px-4 py-3 ring-1 ring-burgundy/10 transition hover:shadow-sm"
-                >
-                  <span className="text-sm font-extrabold text-burgundy">إنستجرام</span>
-                  <span className="text-xs font-bold text-ink/60">
-                    {INSTAGRAM_HANDLE} ←
-                  </span>
-                </a>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
     </>

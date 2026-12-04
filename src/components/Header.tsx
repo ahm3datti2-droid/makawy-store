@@ -15,8 +15,7 @@ const NAV = [
   { href: "#home", label: "الرئيسية" },
   { href: "#categories", label: "تشكيلاتنا" },
   { href: "#why", label: "ليه مكاوي" },
-  { href: "#payment", label: "طرق الدفع" },
-  { href: "#contact", label: "تواصل" },
+  { href: "#order", label: "اطلبي" },
 ];
 
 /**
