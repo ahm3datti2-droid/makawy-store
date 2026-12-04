@@ -18,87 +18,105 @@ import {
   SLOGAN,
   STATS,
   STORE_NAME,
-  whatsappCategoryUrl,
   whatsappGeneralUrl,
 } from "@/lib/site";
+import ProductCard from "@/components/ProductCard";
 
 export const dynamic = "force-dynamic";
 
+/** رأس قسم موحّد: تسمية ذهبية + عنوان كبير + سطر واحد. */
+function SectionHead({
+  eyebrow,
+  title,
+  subtitle,
+  dark = false,
+}: {
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  dark?: boolean;
+}) {
+  return (
+    <div className="text-center">
+      <span className={`eyebrow ${dark ? "text-brand-gold" : "text-brand-orange"}`}>
+        {eyebrow}
+      </span>
+      <h2
+        className={`mt-4 text-3xl font-black leading-snug md:text-4xl ${
+          dark ? "text-white" : "text-burgundy"
+        }`}
+      >
+        {title}
+      </h2>
+      {subtitle && (
+        <p
+          className={`mx-auto mt-3 max-w-xl leading-relaxed ${
+            dark ? "text-white/70" : "text-ink/70"
+          }`}
+        >
+          {subtitle}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default async function Home() {
-  const { categories: CATEGORIES, paymentMethods } = await getStoreData();
+  const { categories: CATEGORIES, products, paymentMethods } = await getStoreData();
+  const featured = products.filter((p) => p.isFeatured).slice(0, 8);
+
   return (
     <>
-      {/* ===== Hero ===== */}
+      {/* ===== Hero: تسلسل واحد واضح ===== */}
       <section id="home" className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-burgundy/5 via-cream to-cream" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-12 md:grid-cols-2 md:px-8 md:pt-20">
-          <div className="text-center md:text-right">
-            <p className="eyebrow text-brand-orange">
-              الإسماعيلية • {HOURS}
-            </p>
-            <h1 className="mt-4 text-4xl font-black leading-[1.25] text-burgundy md:text-5xl md:leading-[1.2]">
-              مفروشات تليق ببيتك…
-              <br />
-              <span className="text-gradient-gold">ومدلّعة كل البنات</span>
-            </h1>
-            <p className="mt-5 text-lg leading-relaxed text-ink/75">
-              {SLOGAN} ❤️ — بطاطين ولحاف وملايات وفوط وكوفرتات
-              ودفايات وبديل سجاد ومفارش قطيفة وزينة عرايس وكفر أنتريه،
-              بخامات أصلية وتشكيلات جديدة باستمرار.
-            </p>
-            <p className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-ink/60 md:justify-start">
-              <span className="text-burgundy">
-                <Icon name="pin" className="h-4 w-4" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-brand-gold/10 via-cream to-cream" />
+        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand-gold/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-burgundy/10 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-12 md:px-8 md:pt-16">
+          <div className="grid items-center gap-10 md:grid-cols-[1.05fr_0.95fr] md:gap-14">
+            <div className="text-center md:text-right">
+              <span className="inline-flex items-center rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-burgundy shadow-sm ring-1 ring-brand-gold/50">
+                {SLOGAN}
               </span>
-              {ADDRESS}
-            </p>
-            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row md:justify-start sm:justify-center">
-              <a
-                href={whatsappGeneralUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full rounded-full bg-burgundy px-7 py-3.5 text-base font-extrabold text-white shadow-lg transition hover:bg-burgundy-dark hover:shadow-xl sm:w-auto"
-              >
-                اطلبي على واتساب
-              </a>
-              <Link
-                href="#categories"
-                className="w-full rounded-full border-2 border-burgundy px-7 py-3.5 text-center text-base font-extrabold text-burgundy transition hover:bg-burgundy hover:text-white sm:w-auto"
-              >
-                شوفي التشكيلات
-              </Link>
+              <h1 className="mt-5 text-4xl font-black leading-[1.3] text-burgundy md:text-[3.25rem] md:leading-[1.25]">
+                مفروشات تليق ببيتك…
+                <br />
+                <span className="text-gradient-gold">ومدلّعة كل البنات</span>
+              </h1>
+              <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-ink/70 md:mx-0">
+                {ADDRESS} — {SERVICE_AREA}
+              </p>
+              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row md:justify-start sm:justify-center">
+                <a
+                  href={whatsappGeneralUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary w-full sm:w-auto"
+                >
+                  اطلبي على واتساب
+                </a>
+                <Link href="#categories" className="btn-outline w-full sm:w-auto">
+                  شوفي التشكيلات
+                </Link>
+              </div>
             </div>
-            <p className="mt-4 text-sm font-bold text-ink/60">
-              <a href="tel:+201281644468" className="text-burgundy">
-                {PHONE_DISPLAY}
-              </a>
-              {" • "}
-              {SERVICE_AREA}
-            </p>
-          </div>
-          <div className="relative mx-auto w-full max-w-md">
-            <div className="absolute -inset-4 rounded-full bg-gradient-to-tr from-brand-gold/40 via-brand-orange/30 to-burgundy/20 blur-2xl" />
-            <Image
-              src="/logo.jpg"
-              alt={STORE_NAME}
-              width={1024}
-              height={1024}
-              className="relative w-full rounded-[2.5rem] object-cover shadow-2xl ring-4 ring-white"
-              priority
-            />
-            <div className="absolute -bottom-4 right-4 rounded-2xl bg-white px-5 py-3 shadow-xl ring-1 ring-burgundy/10">
-              <p className="text-2xl font-black text-burgundy">
-                {STATS.followers}
-              </p>
-              <p className="text-xs font-bold text-ink/60">
-                {STATS.followersLabel}
-              </p>
+            <div className="relative mx-auto w-full max-w-md">
+              <div className="absolute -inset-3 rounded-[2.75rem] bg-gradient-to-tr from-brand-gold/50 via-brand-orange/30 to-burgundy/20 blur-xl" />
+              <div className="relative rounded-[2.5rem] bg-white p-4 shadow-2xl ring-1 ring-brand-gold/40">
+                <Image
+                  src="/logo.jpg"
+                  alt={STORE_NAME}
+                  width={1024}
+                  height={1024}
+                  className="w-full rounded-[2rem] object-cover"
+                  priority
+                />
+              </div>
             </div>
           </div>
-        </div>
-        {/* ===== Stats strip ===== */}
-        <div className="relative border-y border-burgundy/10 bg-white">
-          <div className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-x-reverse divide-burgundy/10 px-4 py-6 md:px-8">
+
+          {/* ===== صف الإحصائيات — مرة واحدة ===== */}
+          <div className="mt-12 grid grid-cols-3 divide-x divide-x-reverse divide-burgundy/10 rounded-3xl bg-white px-4 py-6 shadow-lg ring-1 ring-burgundy/10 md:px-8">
             {[
               { value: STATS.followers, label: STATS.followersLabel },
               { value: STATS.views, label: STATS.viewsLabel },
@@ -117,72 +135,69 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ===== Categories ===== */}
-      <section id="categories" className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20">
-        <div className="text-center">
-          <p className="eyebrow text-brand-orange">تشكيلاتنا</p>
-          <h2 className="mt-3 text-3xl font-black text-burgundy md:text-4xl">
-            كل اللي بيتك محتاجه… في مكان واحد
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-ink/70">
-            اختاري القسم واسألي عن الأسعار والتشكيلات المتاحة على واتساب —
-            السعر عبر واتساب.
-          </p>
-        </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* ===== (أ) تشكيلاتنا ===== */}
+      <section id="categories" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-16 md:px-8 md:py-20">
+        <SectionHead
+          eyebrow="تشكيلاتنا"
+          title="كل اللي بيتك محتاجه… في مكان واحد"
+          subtitle="اختاري القسم وادخلي تشوفي المنتجات المتاحة — والسعر عبر واتساب."
+        />
+        <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {CATEGORIES.map((c) => (
-            <article
+            <Link
               key={c.slug}
-              className="group overflow-hidden rounded-3xl bg-white shadow-md ring-1 ring-burgundy/10 transition hover:-translate-y-1 hover:shadow-xl"
+              href={`/category/${c.slug}`}
+              className="group overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-burgundy/10 transition hover:-translate-y-1 hover:shadow-xl"
             >
-              <Link
-                href={`/category/${c.slug}`}
-                className={`flex h-36 items-center justify-center bg-gradient-to-br ${c.gradient} text-white`}
+              <div
+                className={`flex h-24 items-center justify-center bg-gradient-to-br ${c.gradient} text-white`}
               >
-                <span className="rounded-full bg-white/20 p-5 backdrop-blur-sm transition group-hover:scale-110">
-                  <Icon name={c.icon} className="h-12 w-12" />
+                <span className="rounded-full bg-white/20 p-3.5 backdrop-blur-sm transition group-hover:scale-110">
+                  <Icon name={c.icon} className="h-9 w-9" />
                 </span>
-              </Link>
-              <div className="p-6">
-                <Link href={`/category/${c.slug}`}>
-                  <h3 className="text-xl font-extrabold text-burgundy transition group-hover:text-brand-orange">
-                    {c.name}
-                  </h3>
-                </Link>
-                <p className="mt-2 text-sm leading-relaxed text-ink/70">
+              </div>
+              <div className="p-4">
+                <h3 className="text-base font-extrabold text-burgundy transition group-hover:text-brand-orange">
+                  {c.name}
+                </h3>
+                <p className="mt-1 line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-ink/60">
                   {c.line}
                 </p>
-                <div className="mt-5 flex items-center justify-between">
-                  <Link
-                    href={`/category/${c.slug}`}
-                    className="rounded-full bg-creamdark px-3 py-1 text-xs font-bold text-brand-orange transition hover:bg-burgundy hover:text-white"
-                  >
-                    شوفي المنتجات ←
-                  </Link>
-                  <a
-                    href={whatsappCategoryUrl(c.name)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm font-extrabold text-burgundy transition hover:text-brand-orange"
-                  >
-                    اسألي عن القسم ←
-                  </a>
-                </div>
+                <p className="mt-3 text-[11px] font-extrabold text-brand-orange">
+                  السعر عبر واتساب
+                </p>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* ===== Why Makawy ===== */}
-      <section id="why" className="bg-burgundy py-16 text-white md:py-20">
-        <div className="mx-auto max-w-7xl px-4 md:px-8">
-          <div className="text-center">
-            <p className="eyebrow text-brand-gold">ليه مكاوي؟</p>
-            <h2 className="mt-3 text-3xl font-black md:text-4xl">
-              لأن بيتك يستاهل الأحسن
-            </h2>
+      {/* ===== منتجات مميزة (تظهر بس لما الأدمن يضيف منتجات مميزة) ===== */}
+      {featured.length > 0 && (
+        <section id="featured" className="border-y border-burgundy/10 bg-white py-16 md:py-20">
+          <div className="mx-auto max-w-7xl px-4 md:px-8">
+            <SectionHead
+              eyebrow="الأكثر تميزاً"
+              title="منتجات مميزة"
+              subtitle="مختارة ليكي بعناية — متوفرة دلوقتي في المحل."
+            />
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {featured.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
           </div>
+        </section>
+      )}
+
+      {/* ===== (ب) ليه مكاوي ===== */}
+      <section id="why" className="scroll-mt-28 bg-burgundy py-16 text-white md:py-20">
+        <div className="mx-auto max-w-7xl px-4 md:px-8">
+          <SectionHead
+            eyebrow="ليه مكاوي؟"
+            title="لأن بيتك يستاهل الأحسن"
+            dark
+          />
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f) => (
               <div
@@ -190,7 +205,10 @@ export default async function Home() {
                 className="rounded-3xl bg-white/10 p-6 ring-1 ring-white/15 backdrop-blur transition hover:bg-white/15"
               >
                 <span className="inline-flex rounded-full bg-brand-gold/20 p-3 text-brand-gold">
-                  <Icon name={f.icon} className="h-8 w-8" />
+                  <Icon
+                    name={f.icon === "sparkles" ? "refresh" : f.icon}
+                    className="h-7 w-7"
+                  />
                 </span>
                 <h3 className="mt-4 text-lg font-extrabold">{f.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-white/80">
@@ -202,46 +220,36 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ===== Order form ===== */}
-      <section id="order" className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20">
-        <div className="text-center">
-          <p className="eyebrow text-brand-orange">اطلبي دلوقتي</p>
-          <h2 className="mt-3 text-3xl font-black text-burgundy md:text-4xl">
-            اطلبي في دقيقة… على واتساب
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-ink/70">
-            املي البيانات وهنحوّلك لواتساب المحل برسالة جاهزة — من غير تسجيل
-            ومن غير دفع أونلاين.
-          </p>
+      {/* ===== (ج) طرق الدفع — العرض الوحيد لبيانات الدفع ===== */}
+      <section id="payment" className="mx-auto max-w-5xl scroll-mt-28 px-4 py-16 md:px-8 md:py-20">
+        <SectionHead
+          eyebrow="ادفعي بأمان"
+          title="طرق الدفع"
+          subtitle="حوّلي على إنستا باي أو فودافون كاش، وبعدين ابعتي صورة التحويل على واتساب لتأكيد طلبك."
+        />
+        <div className="mt-10">
+          <PaymentMethodsBlock />
         </div>
+      </section>
+
+      {/* ===== (د) نموذج الطلب ===== */}
+      <section id="order" className="mx-auto max-w-7xl scroll-mt-28 px-4 pb-16 md:px-8 md:pb-20">
+        <SectionHead
+          eyebrow="اطلبي دلوقتي"
+          title="اطلبي في دقيقة… على واتساب"
+          subtitle="املي البيانات وهنحوّلك لواتساب المحل برسالة جاهزة — من غير تسجيل ومن غير دفع أونلاين."
+        />
         <div className="mt-10">
           <OrderForm paymentMethods={paymentMethods} />
         </div>
       </section>
 
-      {/* ===== Payment methods ===== */}
-      <section id="payment" className="mx-auto max-w-7xl px-4 py-16 md:px-8 md:py-20">
-        <div className="text-center">
-          <p className="eyebrow text-brand-orange">طرق الدفع</p>
-          <h2 className="mt-3 text-3xl font-black text-burgundy md:text-4xl">
-            ادفعي بالطريقة اللي تريحك
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-ink/70">
-            حوّلي على إنستا باي أو فودافون كاش، وبعدين ابعتي صورة التحويل
-            على واتساب لتأكيد طلبك.
-          </p>
-        </div>
-        <div className="mt-10">
-          <PaymentMethodsBlock variant="cards" />
-        </div>
-      </section>
-
-      {/* ===== Visit / Contact ===== */}
-      <section id="contact" className="border-t border-burgundy/10 bg-white py-16 md:py-20">
+      {/* ===== (هـ) زورينا ===== */}
+      <section id="contact" className="scroll-mt-28 border-t border-burgundy/10 bg-white py-16 md:py-20">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-2 md:px-8">
           <div>
-            <p className="eyebrow text-brand-orange">زورينا في المحل</p>
-            <h2 className="mt-3 text-3xl font-black text-burgundy md:text-4xl">
+            <span className="eyebrow text-brand-orange">زورينا في المحل</span>
+            <h2 className="mt-4 text-3xl font-black text-burgundy md:text-4xl">
               مستنيينك في الإسماعيلية
             </h2>
             <ul className="mt-8 space-y-5">
@@ -272,7 +280,7 @@ export default async function Home() {
                   <Icon name="phone" className="h-6 w-6" />
                 </span>
                 <div>
-                  <p className="font-extrabold">التليفون / واتساب</p>
+                  <p className="font-extrabold">التليفون</p>
                   <p className="mt-1 text-sm text-ink/70">
                     <a href="tel:+201281644468" className="font-bold text-burgundy">
                       {PHONE_DISPLAY}
@@ -285,7 +293,7 @@ export default async function Home() {
               href={MAPS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-8 inline-block rounded-full bg-burgundy px-7 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-burgundy-dark"
+              className="btn-outline mt-8 text-sm"
             >
               افتحي العنوان على خرائط جوجل
             </a>
@@ -331,19 +339,6 @@ export default async function Home() {
                   linktr.ee/mekawy.ismailia ←
                 </span>
               </a>
-              <a
-                href={whatsappGeneralUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-[#25D366] px-5 py-4 font-extrabold text-white shadow-sm transition hover:bg-[#1DA851]"
-              >
-                <span>واتساب المحل</span>
-                <span className="text-sm">{PHONE_DISPLAY} ←</span>
-              </a>
-            </div>
-            <h3 className="mt-6 text-lg font-extrabold text-burgundy">طرق الدفع</h3>
-            <div className="mt-3">
-              <PaymentMethodsBlock variant="compact" />
             </div>
           </div>
         </div>

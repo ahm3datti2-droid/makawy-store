@@ -6,7 +6,6 @@ import { formatPrice } from "@/lib/format";
 import { STORE_NAME, whatsappProductUrl } from "@/lib/site";
 import ProductCard from "@/components/ProductCard";
 import ProductGallery from "@/components/ProductGallery";
-import PaymentMethodsBlock from "@/components/PaymentMethodsBlock";
 
 export const dynamic = "force-dynamic";
 
@@ -33,39 +32,60 @@ export default async function ProductPage({ params }: { params: { id: string } }
   if (!product) notFound();
   const category = await getStoreCategory(product.categorySlug);
   const related = await getRelatedProducts(product);
+  const hasDiscount =
+    product.price !== null &&
+    product.price !== undefined &&
+    product.oldPrice !== null &&
+    product.oldPrice !== undefined &&
+    product.oldPrice > product.price;
+  const discountPct = hasDiscount
+    ? Math.round((1 - product.price! / product.oldPrice!) * 100)
+    : 0;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 md:px-8">
-      <nav className="text-xs text-ink/50" aria-label="مسار التنقل">
-        <Link href="/" className="hover:underline">
+    <div className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-14">
+      <nav className="flex items-center gap-2 text-xs font-bold text-ink/50" aria-label="مسار التنقل">
+        <Link href="/" className="transition hover:text-burgundy">
           الرئيسية
         </Link>
         {category && (
           <>
-            {" / "}
-            <Link href={`/category/${category.slug}`} className="hover:underline">
+            <span aria-hidden="true">/</span>
+            <Link href={`/category/${category.slug}`} className="transition hover:text-burgundy">
               {category.name}
             </Link>
           </>
         )}
-        {" / "}
-        <span className="font-bold text-ink">{product.name}</span>
+        <span aria-hidden="true">/</span>
+        <span className="text-burgundy">{product.name}</span>
       </nav>
 
       <div className="mt-8 grid gap-10 md:grid-cols-2 md:gap-16">
         <ProductGallery images={product.images} name={product.name} />
         <div>
-          {product.isFeatured && (
-            <span className="rounded-full bg-brand-gold px-3 py-1 text-[11px] font-black text-burgundy-dark">
-              منتج مميز
-            </span>
-          )}
-          <h1 className="mt-4 text-3xl font-black text-burgundy md:text-4xl">
+          <div className="flex flex-wrap items-center gap-2">
+            {category && (
+              <Link
+                href={`/category/${category.slug}`}
+                className="rounded-full bg-creamdark px-3 py-1 text-xs font-extrabold text-brand-orange transition hover:bg-burgundy hover:text-white"
+              >
+                {category.name}
+              </Link>
+            )}
+            {product.isFeatured && (
+              <span className="rounded-full bg-brand-gold px-3 py-1 text-[11px] font-black text-burgundy-dark">
+                منتج مميز
+              </span>
+            )}
+            {hasDiscount && (
+              <span className="rounded-full bg-brand-gold px-3 py-1 text-[11px] font-black text-burgundy-dark">
+                خصم {discountPct}%
+              </span>
+            )}
+          </div>
+          <h1 className="mt-4 text-3xl font-black leading-snug text-burgundy md:text-4xl">
             {product.name}
           </h1>
-          <p className="mt-2 text-sm text-ink/60">
-            {category?.name ?? ""}
-          </p>
           {product.description && (
             <p className="mt-5 leading-relaxed text-ink/80">{product.description}</p>
           )}
@@ -94,30 +114,22 @@ export default async function ProductPage({ params }: { params: { id: string } }
             href={whatsappProductUrl(product.name, product.price)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 block rounded-full bg-[#25D366] px-6 py-4 text-center text-base font-extrabold text-white shadow-lg transition hover:bg-[#1DA851]"
+            className="btn-whatsapp mt-6 w-full"
           >
-            اطلبي عبر واتساب — {product.name}
+            اطلبي عبر واتساب
           </a>
           <p className="mt-3 text-center text-xs text-ink/50">
             الرسالة هتوصل جاهزة باسم المنتج وسعره — زوّدي أي سؤال قبل الإرسال.
           </p>
-
-          <div className="mt-8 border-t border-burgundy/10 pt-6">
-            <h2 className="text-sm font-extrabold text-burgundy">طرق الدفع</h2>
-            <p className="mt-1 text-xs leading-relaxed text-ink/60">
-              حوّلي على إنستا باي أو فودافون كاش، وبعدين ابعتي صورة التحويل
-              على واتساب لتأكيد طلبك.
-            </p>
-            <div className="mt-3">
-              <PaymentMethodsBlock variant="compact" />
-            </div>
-          </div>
         </div>
       </div>
 
       {related.length > 0 && (
         <section className="mt-20 border-t border-burgundy/10 pt-10">
-          <h2 className="text-2xl font-black text-burgundy">منتجات مشابهة</h2>
+          <span className="eyebrow text-brand-orange">كمّلي التسوق</span>
+          <h2 className="mt-4 text-2xl font-black text-burgundy md:text-3xl">
+            منتجات مشابهة
+          </h2>
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />

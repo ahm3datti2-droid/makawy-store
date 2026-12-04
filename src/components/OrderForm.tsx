@@ -21,7 +21,7 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
   const [submitted, setSubmitted] = useState<"" | "instapay" | "vodafone">("");
 
   const inputCls =
-    "w-full rounded-xl border border-burgundy/20 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy/20";
+    "w-full rounded-2xl border border-burgundy/15 bg-white px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy/20";
 
   function paymentLabel(method: "instapay" | "vodafone"): string {
     return method === "instapay"
@@ -60,7 +60,7 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
     <div className="mx-auto max-w-2xl">
       <form
         onSubmit={handleSubmit}
-        className="rounded-3xl border border-burgundy/10 bg-white p-6 shadow-xl md:p-8"
+        className="rounded-[2rem] bg-white p-6 shadow-xl ring-1 ring-burgundy/10 md:p-8"
       >
         <div className="grid gap-4 md:grid-cols-2">
           <div>
@@ -171,10 +171,7 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
             {error}
           </p>
         )}
-        <button
-          type="submit"
-          className="mt-6 w-full rounded-full bg-[#25D366] py-3.5 text-base font-extrabold text-white shadow-lg transition hover:bg-[#1DA851] hover:shadow-xl"
-        >
+        <button type="submit" className="btn-whatsapp mt-6 w-full">
           إرسال الطلب على واتساب
         </button>
         <p className="mt-3 text-center text-xs text-ink/50">
@@ -184,8 +181,8 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
       </form>
 
       {submitted && (
-        <div className="mt-6 rounded-3xl border-2 border-brand-gold bg-[#FFF8E0] p-6 shadow-lg">
-          <h3 className="text-lg font-extrabold text-burgundy">كمّلي الدفع 💳</h3>
+        <div className="mt-6 rounded-[2rem] bg-[#FFF8E0] p-6 shadow-lg ring-2 ring-brand-gold/60">
+          <h3 className="text-lg font-extrabold text-burgundy">كمّلي الدفع</h3>
           <p className="mt-1 text-sm leading-relaxed text-ink/70">
             اتبعت طلبك على واتساب — دلوقتي حوّلي المبلغ وبعدين ابعتي صورة
             التحويل على واتساب لتأكيد طلبك.
@@ -211,7 +208,7 @@ export default function OrderForm({ paymentMethods }: { paymentMethods: PaymentM
             href={whatsappGeneralUrl("أهلاً مكاوي، دي صورة التحويل لتأكيد طلبي.")}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 block rounded-full bg-[#25D366] px-6 py-3.5 text-center text-sm font-extrabold text-white shadow-lg transition hover:bg-[#1DA851]"
+            className="btn-whatsapp mt-4 w-full text-sm"
           >
             ابعت صورة التحويل على واتساب
           </a>

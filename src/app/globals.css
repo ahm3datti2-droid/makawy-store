@@ -9,6 +9,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 7rem;
 }
 
 body {
@@ -21,6 +22,22 @@ body {
 ::selection {
   background: #6e0f1c;
   color: #ffffff;
+}
+
+/* ---------- أزرار موحّدة (زر أساسي واحد + زر outline + زر واتساب) ---------- */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-burgundy px-7 py-3.5 text-base font-extrabold text-white shadow-lg transition hover:bg-burgundy-dark hover:shadow-xl;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center rounded-full border-2 border-burgundy bg-transparent px-7 py-3.5 text-base font-extrabold text-burgundy transition hover:bg-burgundy hover:text-white;
+  }
+  .btn-whatsapp {
+    @apply inline-flex items-center justify-center rounded-full bg-[#25D366] px-7 py-3.5 text-base font-extrabold text-white shadow-lg transition hover:bg-[#1DA851] hover:shadow-xl;
+  }
+  .btn-whatsapp-sm {
+    @apply inline-flex items-center justify-center rounded-full bg-[#25D366] px-5 py-2.5 text-sm font-extrabold text-white shadow transition hover:bg-[#1DA851];
+  }
 }
 
 /* ---------- لوحة التحكم ---------- */
@@ -49,11 +66,26 @@ body {
   .text-balance {
     text-wrap: balance;
   }
+  /* تسمية أقسام موحّدة: حبّة ذهبية بنقطة — بدون letter-spacing
+     (تباعد الحروف يكسر وصل الحروف العربية) */
   .eyebrow {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background: rgba(245, 179, 1, 0.16);
+    padding: 0.4rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: #f5b301;
+    flex-shrink: 0;
   }
   /* Warm gradient text for headlines */
   .text-gradient-gold {

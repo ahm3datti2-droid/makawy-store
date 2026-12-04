@@ -20,27 +20,50 @@ export async function generateMetadata({
   };
 }
 
+/** عدد المنتجات بالعربي: منتج واحد / منتجان / N منتجات / N منتج */
+function countLabel(n: number): string {
+  if (n === 1) return "منتج واحد";
+  if (n === 2) return "منتجان";
+  if (n >= 3 && n <= 10) return `${n} منتجات`;
+  return `${n} منتج`;
+}
+
 export default async function CategoryPage({ params }: { params: { slug: string } }) {
   const cat = await getStoreCategory(params.slug);
   if (!cat) notFound();
   const products = await getStoreProductsInCategory(cat.slug);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 md:px-8">
-      <nav className="text-xs text-ink/50" aria-label="مسار التنقل">
-        <Link href="/" className="hover:underline">
+    <div className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-14">
+      <nav className="flex items-center gap-2 text-xs font-bold text-ink/50" aria-label="مسار التنقل">
+        <Link href="/" className="transition hover:text-burgundy">
           الرئيسية
         </Link>
-        {" / "}
-        <span className="font-bold text-ink">{cat.name}</span>
+        <span aria-hidden="true">/</span>
+        <Link href="/#categories" className="transition hover:text-burgundy">
+          تشكيلاتنا
+        </Link>
+        <span aria-hidden="true">/</span>
+        <span className="text-burgundy">{cat.name}</span>
       </nav>
 
-      <p className="eyebrow mt-8 text-brand-orange">تشكيلاتنا</p>
-      <h1 className="mt-3 text-4xl font-black text-burgundy md:text-5xl">{cat.name}</h1>
-      <p className="mt-3 max-w-2xl leading-relaxed text-ink/70">{cat.line}</p>
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="eyebrow text-brand-orange">تشكيلاتنا</span>
+          <h1 className="mt-4 text-4xl font-black text-burgundy md:text-5xl">
+            {cat.name}
+          </h1>
+          <p className="mt-3 max-w-2xl leading-relaxed text-ink/70">{cat.line}</p>
+        </div>
+        {products.length > 0 && (
+          <span className="rounded-full bg-white px-4 py-2 text-sm font-extrabold text-burgundy shadow-sm ring-1 ring-burgundy/10">
+            {countLabel(products.length)}
+          </span>
+        )}
+      </div>
 
       {products.length === 0 ? (
-        <div className="mt-12 rounded-3xl border-2 border-dashed border-burgundy/25 bg-white p-10 text-center shadow-sm">
+        <div className="mt-12 rounded-3xl border-2 border-dashed border-burgundy/25 bg-white p-10 text-center shadow-sm md:p-14">
           <p className="text-2xl font-black text-burgundy">تشكيلة جديدة قريباً</p>
           <p className="mx-auto mt-3 max-w-md leading-relaxed text-ink/70">
             لسه بنجهّز تشكيلة «{cat.name}» — اسألي على واتساب عن المتاح
@@ -50,7 +73,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
             href={whatsappCategoryUrl(cat.name)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-block rounded-full bg-[#25D366] px-8 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:bg-[#1DA851]"
+            className="btn-whatsapp mt-8"
           >
             اسألي على واتساب
           </a>

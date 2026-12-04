@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Icon } from "@/components/Icons";
 
 /** معرض صور المنتج — الصورة الرئيسية + مصغّرات قابلة للنقر. */
 export default function ProductGallery({
@@ -16,9 +15,9 @@ export default function ProductGallery({
   if (!images || images.length === 0) {
     return (
       <div>
-        <div className="flex aspect-square items-center justify-center rounded-3xl bg-gradient-to-br from-burgundy to-[#A4133C] text-white shadow-lg">
-          <span className="rounded-full bg-white/20 p-8 backdrop-blur-sm">
-            <Icon name="layers" className="h-20 w-20" />
+        <div className="flex aspect-square items-center justify-center rounded-3xl bg-gradient-to-br from-burgundy to-[#A4133C] shadow-lg">
+          <span className="text-8xl font-black text-white/90">
+            {name.trim().charAt(0)}
           </span>
         </div>
         <p className="mt-3 text-center text-xs text-ink/50">
