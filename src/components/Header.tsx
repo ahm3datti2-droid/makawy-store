@@ -4,12 +4,14 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
+  FACEBOOK_URL,
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
   PHONE_DISPLAY,
   STORE_NAME,
   whatsappGeneralUrl,
 } from "@/lib/site";
+import { Icon } from "@/components/Icons";
 
 const NAV = [
   { href: "#home", label: "الرئيسية" },
@@ -38,15 +40,28 @@ export default function Header() {
             <span className="text-white/40">|</span>
             <span className="font-bold">مفتوح دائماً</span>
           </p>
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden font-bold transition hover:text-brand-gold sm:inline"
-            dir="ltr"
-          >
-            {INSTAGRAM_HANDLE}
-          </a>
+          <span className="hidden items-center gap-3 sm:flex">
+            <a
+              href={FACEBOOK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="فيسبوك مكاوي"
+              className="flex items-center gap-1.5 font-bold transition hover:text-brand-gold"
+            >
+              <Icon name="facebook" className="h-4 w-4" />
+              فيسبوك
+            </a>
+            <span className="text-white/40">|</span>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold transition hover:text-brand-gold"
+              dir="ltr"
+            >
+              {INSTAGRAM_HANDLE}
+            </a>
+          </span>
         </div>
       </div>
 
