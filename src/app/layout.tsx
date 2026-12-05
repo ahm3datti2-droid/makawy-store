@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cairo } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { SITE_URL, whatsappGeneralUrl } from "@/lib/site";
 
 const cairo = Cairo({
@@ -49,7 +50,12 @@ export const metadata: Metadata = {
       "مكاوي للمفروشات اللي مدلع كل البنات ❤️ — الطلب عبر واتساب 01281644468.",
     images: ["/logo.jpg"],
   },
-  icons: { icon: "/logo.jpg", apple: "/logo.jpg" },
+  icons: { icon: "/logo.jpg", apple: "/icons/apple-touch-icon.png" },
+  manifest: "/manifest.json",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#6E0F1C",
 };
 
 export default function RootLayout({
@@ -58,6 +64,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl">
       <body className={`${cairo.className} bg-cream text-ink antialiased`}>
+        <ServiceWorkerRegister />
         <Header />
         <main className="min-h-[60vh]">{children}</main>
         <Footer />
